@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: banh-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci && npm run build && npx prisma migrate deploy
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      # Set this in the Render dashboard to your Neon connection string.
+      # Format: postgresql://user:pass@ep-xxx.region.neon.tech/banh?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      # Allowed origin for CORS. Set to your Vercel URL after first deploy.
+      - key: CORS_ORIGIN
+        sync: false

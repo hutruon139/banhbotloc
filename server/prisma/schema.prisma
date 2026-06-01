@@ -1,0 +1,65 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Product {
+  id         String      @id @default(uuid())
+  name       String      @unique
+  price      Int
+  category   ProductCategory
+  banhUnits  Int         @default(0)
+  chaUnits   Int         @default(0)
+  orderItems OrderItem[]
+}
+
+model Order {
+  id           String      @id @default(uuid())
+  customerName String
+  phone        String
+  addressType  AddressType
+  building     String?
+  note         String?
+  deliveryDate DateTime
+  totalAmount  Int
+  status       OrderStatus @default(PENDING)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  items        OrderItem[]
+
+  @@index([deliveryDate])
+  @@index([phone])
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPING
+  COMPLETED
+  CANCELLED
+}
+
+enum AddressType {
+  MITEK
+  VINHOMES
+}
+
+enum ProductCategory {
+  BANH
+  CHA
+  NUOC
+}
